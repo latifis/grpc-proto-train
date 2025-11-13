@@ -26,13 +26,13 @@ message CreateNewUserResponse {
   string user_id = 1;
 }
 
-message UpdateUserRequest {
+message UpdateExistUserRequest {
   string user_id = 1;
   string name = 2;
   string email = 3;
 }
 
-message UpdateUserResponse {
+message UpdateExistUserResponse {
   string user_id = 1;
   string name = 2;
   string email = 3;
@@ -41,5 +41,5 @@ message UpdateUserResponse {
 service UserService {
   rpc GetUserDetail (GetUserDetailRequest) returns (GetUserDetailResponse);
   rpc CreateNewUser (CreateNewUserRequest) returns (CreateNewUserResponse);
-  rpc UpdateUser (UpdateUserRequest) returns (UpdateUserResponse);
+  rpc UpdateUser (UpdateExistUserRequest) returns (UpdateExistUserResponse);
 }

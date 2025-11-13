@@ -1,0 +1,62 @@
+package com.example.grpcproto.presentasion.grpc.handler;
+
+import com.example.grpcproto.presentasion.rest.dto.user.UpdateUserResponse;
+import com.example.grpcproto.presentasion.rest.dto.user.UpdateUserRequest;
+import io.grpc.stub.StreamObserver;
+import com.example.grpcproto.presentasion.rest.dto.user.*;
+import com.example.grpcproto.proto.*;
+import com.example.grpcproto.usecase.AuthService;
+import com.example.grpcproto.usecase.UserService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.UUID;
+
+@Service
+public class UserHandler extends UserServiceGrpc.UserServiceImplBase {
+    @Autowired
+    AuthService authService;
+
+    @Autowired
+    UserService userService;
+
+    @Override
+    public void getUserDetail(GetUserDetailRequest request, StreamObserver<GetUserDetailResponse> responseObserver) {
+        String userId = request.getUserId();
+        GetMeResponse response = userService.getMe(UUID.fromString(userId));
+        GetUserDetailResponse.Builder builder = GetUserDetailResponse.newBuilder();
+        builder.setUserId(response.getUserId().toString());
+        builder.setName(response.getName());
+        builder.setEmail(response.getEmail());
+        responseObserver.onNext(builder.build());
+        responseObserver.onCompleted();
+    }
+
+    @Override
+    public void createNewUser(CreateNewUserRequest request, StreamObserver<CreateNewUserResponse> responseObserver) {
+        String name = request.getName();
+        String email = request.getEmail();
+        String password = request.getPassword();
+
+        CreateUserResponse newUser = authService.createUser(new CreateUserRequest(name, email, password));
+
+        CreateNewUserResponse.Builder builder = CreateNewUserResponse.newBuilder();
+        builder.setUserId(newUser.toString());
+        responseObserver.onNext(builder.build());
+        responseObserver.onCompleted();
+    }
+
+    @Override
+    public void updateUser(UpdateExistUserRequest request, StreamObserver<UpdateExistUserResponse> responseObserver) {
+        String userId = request.getUserId();
+        String name = request.getName();
+        String email = request.getEmail();
+
+        UpdateUserResponse user = userService.updateUser(new UpdateUserRequest(userId, name, email));
+
+        UpdateExistUserResponse.Builder builder = UpdateExistUserResponse.newBuilder();
+        builder.setUserId(user.toString());
+        responseObserver.onNext(builder.build());
+        responseObserver.onCompleted();
+    }
+}
