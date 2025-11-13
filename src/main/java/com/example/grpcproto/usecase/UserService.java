@@ -27,16 +27,35 @@ public class UserService {
         if (updateUserRequest == null) {
             throw new IllegalArgumentException("Request must not be null");
         }
-        String userId = updateUserRequest.getUserId();
-        Optional<User> userOpt = userRepository.findById(userId);
-        if (userOpt.isEmpty()) {
-            throw new IllegalArgumentException("User not found");
+
+        UUID userUuid;
+        try {
+            userUuid = UUID.fromString(updateUserRequest.getUserId());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid userId format", e);
         }
-        User user = userOpt.get();
-        user.setName(updateUserRequest.getName());
-        user.setEmail(updateUserRequest.getEmail());
+
+        User user = userRepository.findById(userUuid.toString())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        if (updateUserRequest.getName() != null) {
+            user.setName(updateUserRequest.getName());
+        }
+        if (updateUserRequest.getEmail() != null) {
+            user.setEmail(updateUserRequest.getEmail());
+        }
+
+        if (updateUserRequest.getPhone() != null && !updateUserRequest.getPhone().isEmpty()) {
+            user.setPhone(updateUserRequest.getPhone());
+        }
 
         User updated = userRepository.save(user);
-        return new UpdateUserResponse(updated.getUserId().toString(), updated.getName(), updated.getEmail());
+
+        return new UpdateUserResponse(
+                updated.getUserId().toString(),
+                updated.getName(),
+                updated.getEmail(),
+                updated.getPhone()
+        );
     }
 }

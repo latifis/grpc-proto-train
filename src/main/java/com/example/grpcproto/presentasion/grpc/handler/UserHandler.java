@@ -48,18 +48,29 @@ public class UserHandler extends UserServiceGrpc.UserServiceImplBase {
         responseObserver.onNext(response);
         responseObserver.onCompleted();
     }
-
     @Override
     public void updateUser(UpdateExistUserRequest request, StreamObserver<UpdateExistUserResponse> responseObserver) {
-        String userId = request.getUserId();
-        String name = request.getName();
-        String email = request.getEmail();
+        try {
+            String userId = request.getUserId();
+            String name = request.getName();
+            String email = request.getEmail();
+            List<String> phone = request.getPhoneList();
 
-        UpdateUserResponse user = userService.updateUser(new UpdateUserRequest(userId, name, email));
+            UpdateUserResponse user = userService.updateUser(
+                    new UpdateUserRequest(userId, name, email, phone)
+            );
 
-        UpdateExistUserResponse.Builder builder = UpdateExistUserResponse.newBuilder();
-        builder.setUserId(user.toString());
-        responseObserver.onNext(builder.build());
-        responseObserver.onCompleted();
+            UpdateExistUserResponse response = UpdateExistUserResponse.newBuilder()
+                    .setUserId(user.getUserId())
+                    .setName(user.getName())
+                    .setEmail(user.getEmail())
+                    .addAllPhone(user.getPhone())
+                    .build();
+
+            responseObserver.onNext(response);
+            responseObserver.onCompleted();
+        } catch (Exception e) {
+            responseObserver.onError(e);
+        }
     }
 }

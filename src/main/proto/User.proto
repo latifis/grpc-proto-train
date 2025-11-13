@@ -31,12 +31,14 @@ message UpdateExistUserRequest {
   string user_id = 1;
   string name = 2;
   string email = 3;
+  repeated string phone = 4;
 }
 
 message UpdateExistUserResponse {
   string user_id = 1;
   string name = 2;
   string email = 3;
+  repeated string phone = 4;
 }
 
 service UserService {

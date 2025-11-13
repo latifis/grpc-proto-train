@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.List;
+
 public class UpdateUserResponse {
     @JsonProperty("user_id")
     @Getter
@@ -20,10 +22,16 @@ public class UpdateUserResponse {
     @Setter
     private String email;
 
-    public UpdateUserResponse(String userId, String name, String email) {
+    @JsonProperty("phone")
+    @Getter
+    @Setter
+    private List<String> phone;
+
+    public UpdateUserResponse(String userId, String name, String email, List<String> phone) {
         this.userId = userId;
         this.name = name;
         this.email = email;
+        this.phone = phone;
     }
 }
 
