@@ -11,6 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -47,17 +49,29 @@ public class AuthService {
 
         String encodedPassword = passwordEncoder.encode(password);
         UUID userId = UUID.randomUUID();
+
+        List<String> phones = createUserRequest.getPhone();
+
         User user = User.builder()
                 .userId(userId)
                 .name(createUserRequest.getName())
                 .email(createUserRequest.getEmail())
                 .password(encodedPassword)
+                .phone(phones != null ? phones : new ArrayList<>())
                 .build();
 
         User saved = userRepository.save(user);
         String authToken = jwtHelper.generateToken(saved);
 
-        return new CreateUserResponse(saved.getUserId(), saved.getName(), saved.getEmail(), authToken);
+        System.out.println("phones = " + phones);
+
+        return new CreateUserResponse(
+                saved.getUserId(),
+                saved.getName(),
+                saved.getEmail(),
+                authToken,
+                saved.getPhone()
+        );
     }
 
     public LoginResponse login(LoginRequest loginRequest) {

@@ -10,6 +10,7 @@ import com.example.grpcproto.usecase.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -31,18 +32,20 @@ public class UserHandler extends UserServiceGrpc.UserServiceImplBase {
         responseObserver.onNext(builder.build());
         responseObserver.onCompleted();
     }
-
     @Override
     public void createNewUser(CreateNewUserRequest request, StreamObserver<CreateNewUserResponse> responseObserver) {
         String name = request.getName();
         String email = request.getEmail();
         String password = request.getPassword();
+        List<String> phone = request.getPhoneList();
 
-        CreateUserResponse newUser = authService.createUser(new CreateUserRequest(name, email, password));
+        CreateUserResponse newUser = authService.createUser(new CreateUserRequest(name, email, password, phone));
 
-        CreateNewUserResponse.Builder builder = CreateNewUserResponse.newBuilder();
-        builder.setUserId(newUser.toString());
-        responseObserver.onNext(builder.build());
+        CreateNewUserResponse response = CreateNewUserResponse.newBuilder()
+                .setUserId(newUser.getUserId().toString())
+                .build();
+
+        responseObserver.onNext(response);
         responseObserver.onCompleted();
     }
 

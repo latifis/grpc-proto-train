@@ -1,14 +1,13 @@
 package com.example.grpcproto.domain;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Builder(toBuilder = true)
@@ -30,4 +29,13 @@ public class User {
 
     @Column(name = "password", nullable = false)
     private String password;
+
+    @ElementCollection
+    @CollectionTable(
+            name = "user_phones",
+            joinColumns = @JoinColumn(name = "user_id")
+    )
+    @Column(name = "phone")
+    private List<String> phone = new ArrayList<>();
+
 }
