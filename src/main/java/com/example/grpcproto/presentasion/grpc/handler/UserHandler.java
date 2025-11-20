@@ -2,6 +2,8 @@ package com.example.grpcproto.presentasion.grpc.handler;
 
 import com.example.grpcproto.presentasion.rest.dto.user.UpdateUserResponse;
 import com.example.grpcproto.presentasion.rest.dto.user.UpdateUserRequest;
+import io.grpc.ManagedChannel;
+import io.grpc.ManagedChannelBuilder;
 import io.grpc.stub.StreamObserver;
 import com.example.grpcproto.presentasion.rest.dto.user.*;
 import com.example.grpcproto.proto.*;
@@ -26,7 +28,7 @@ public class UserHandler extends UserServiceGrpc.UserServiceImplBase {
         String userId = request.getUserId();
         GetMeResponse response = userService.getMe(UUID.fromString(userId));
         GetUserDetailResponse.Builder builder = GetUserDetailResponse.newBuilder();
-        builder.setUserId(response.getUserId().toString());
+        builder.setUserId(response.getUserId());
         builder.setName(response.getName());
         builder.setEmail(response.getEmail());
         responseObserver.onNext(builder.build());
@@ -34,20 +36,65 @@ public class UserHandler extends UserServiceGrpc.UserServiceImplBase {
     }
     @Override
     public void createNewUser(CreateNewUserRequest request, StreamObserver<CreateNewUserResponse> responseObserver) {
-        String name = request.getName();
-        String email = request.getEmail();
-        String password = request.getPassword();
-        List<String> phone = request.getPhoneList();
+        ManagedChannel channel = null;
+        try {
+            String name = request.getName();
+            String email = request.getEmail();
+            String password = request.getPassword();
+            List<String> phoneList = request.getPhoneList();
 
-        CreateUserResponse newUser = authService.createUser(new CreateUserRequest(name, email, password, phone));
+            ValidationRequest validationRequest = ValidationRequest.newBuilder()
+                    .setRequestId(UUID.randomUUID().toString())
+                    .setProfile(UserProfile.newBuilder()
+                            .setUsername(name)
+                            .setEmail(email)
+                            .setAge(20)
+                            .addAllPhones(
+                                    phoneList.stream()
+                                            .map(phone -> Phone.newBuilder()
+                                                    .setType(PhoneType.MOBILE)
+                                                    .setNumber(phone)
+                                                    .build())
+                                            .toList()
+                            )
+                            .build())
+                    .build();
 
-        CreateNewUserResponse response = CreateNewUserResponse.newBuilder()
-                .setUserId(newUser.getUserId().toString())
-                .build();
+            channel = ManagedChannelBuilder
+                    .forAddress("localhost", 9091)
+                    .usePlaintext()
+                    .build();
 
-        responseObserver.onNext(response);
-        responseObserver.onCompleted();
+            ValidationServiceGrpc.ValidationServiceBlockingStub validationStub =
+                    ValidationServiceGrpc.newBlockingStub(channel);
+
+            ValidationResponse validationResponse = validationStub.validateProfile(validationRequest);
+
+            if (!validationResponse.getIsValid()) {
+                String errors = String.join(", ", validationResponse.getErrorsList());
+                throw new IllegalArgumentException("Validation failed: " + errors);
+            }
+
+            CreateUserResponse newUser = authService.createUser(
+                    new CreateUserRequest(name, email, password, phoneList)
+            );
+
+            CreateNewUserResponse response = CreateNewUserResponse.newBuilder()
+                    .setUserId(newUser.getUserId().toString())
+                    .build();
+
+            responseObserver.onNext(response);
+            responseObserver.onCompleted();
+
+        } catch (Exception e) {
+            responseObserver.onError(e);
+        } finally {
+            if (channel != null && !channel.isShutdown()) {
+                channel.shutdown();
+            }
+        }
     }
+
     @Override
     public void updateUser(UpdateExistUserRequest request, StreamObserver<UpdateExistUserResponse> responseObserver) {
         try {
