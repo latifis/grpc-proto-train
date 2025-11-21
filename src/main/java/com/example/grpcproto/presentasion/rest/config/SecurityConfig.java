@@ -17,7 +17,13 @@ public class SecurityConfig {
             "/api/public/**",
             "/api/auth/register",
             "/api/auth/login",
-            "/h2-console/**"
+            "/h2-console/**",
+            "/api-docs/*",
+            "/api-docs",
+            "/api-docs/**",
+            "/swagger-ui.html",
+            "/swagger-ui/**",
+            "/redoc.html",
     };
 
     private final AuthConfig authFilter;

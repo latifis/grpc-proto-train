@@ -3,6 +3,9 @@ package com.example.grpcproto.presentasion.rest.controller;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import com.example.grpcproto.presentasion.rest.dto.user.GetMeResponse;
 import com.example.grpcproto.usecase.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.tags.Tags;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +20,11 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/users")
+@Tags(
+        value = {
+                @Tag(name = "UserController", description = "Controller for managing user information")
+        }
+)
 public class UserController {
 
     @Autowired
@@ -24,6 +32,10 @@ public class UserController {
 
     @GetMapping("/me")
     @RateLimiter(name = "userApi")
+    @Operation(
+            summary = "Get current user information",
+            description = "Retrieve information about the currently authenticated user."
+    )
     public ResponseEntity<GetMeResponse> getMe() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
