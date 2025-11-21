@@ -15,7 +15,12 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "users")
+@Table(
+        name = "users"
+//        indexes = {
+//                @Index(name = "idx_user_name", columnList = "name")
+//        }
+)
 public class User {
     @Id
     @Column(name = "id", nullable = false)
@@ -37,5 +42,4 @@ public class User {
     )
     @Column(name = "phone")
     private List<String> phone = new ArrayList<>();
-
 }
